@@ -1,0 +1,62 @@
+package com.example.shanaka
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.shanaka.ui.theme.ShanakaTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            ShanakaTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    // Move the FieldResearchApp logic directly here
+                    val navController = rememberNavController()
+                    val tasks = remember { mutableStateListOf<String>() }
+
+                    NavHost(
+                        navController = navController,
+                        startDestination = "taskList"
+                    ) {
+                        composable("taskList") {
+                            TaskListScreen(
+                                tasks = tasks,
+                                onNavigateToCreateTask = {
+                                    navController.navigate("createTask")
+                                }
+                            )
+                        }
+                        composable("createTask") {
+                            CreateTaskScreen(
+                                onSaveTask = { newTask ->
+                                    if (newTask.isNotBlank()) {
+                                        tasks.add(newTask)
+                                    }
+                                    navController.popBackStack()
+                                },
+                                onNavigateBack = {
+                                    navController.popBackStack()
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
